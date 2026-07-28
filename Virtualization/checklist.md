@@ -1,0 +1,8 @@
+- ✅ Virtualization 是什麼（今天）
+- Hypervisor 是什麼（Type 1 / Type 2）
+- KVM 是什麼
+- QEMU 是什麼
+- libvirt 是什麼
+- virsh 是什麼
+- virt-manager 是什麼
+- VM 的生命週期（建立、啟動、關閉、刪除）

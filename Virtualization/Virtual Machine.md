@@ -1,0 +1,3 @@
+A virtual machine (VM) is an isolated computing environment with its own CPU, memory, network interface, and storage, created from a pool of hardware resources. 
+
+[Virtualization](https://www.redhat.com/en/topics/virtualization), the concept behind VMs, makes it possible for a single computer to act like many different computers at the same time. VMs can emulate endless arrangements of operating systems (OSs) on the same physical hardware to help companies reduce costs, streamline operations, and gain more value from existing infrastructure.
