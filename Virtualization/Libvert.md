@@ -1,1 +1,0 @@
-API interacts with QEMU/KVM

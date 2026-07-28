@@ -1,86 +1,162 @@
-## What is QEMU?
+# Quick Emulator
 
-QEMU is an open-source **machine emulator** and **virtual machine monitor (VMM)**.
+## Overview
 
-Its primary role is to **create and manage virtual machines** by presenting a complete set of **virtual hardware** to the guest operating system.
+**QEMU (Quick Emulator)** is an open-source machine emulator and virtualizer. It provides the virtual hardware required by a virtual machine, including CPUs, memory, storage controllers, network interfaces, graphics adapters, and other devices.
 
-To the guest OS, this virtual hardware appears like a real computer, including virtual CPUs (vCPUs), disks, network adapters, USB controllers, PCI devices, graphics adapters, and firmware.
+When used together with **KVM**, QEMU delegates CPU execution to KVM while continuing to emulate the virtual hardware.
 
 ---
 
-## What QEMU does
+## What Does QEMU Do?
 
-QEMU creates and manages the virtual machine by providing:
+A virtual machine expects to run on a complete computer.
 
-- Virtual CPUs (vCPUs)
-- Virtual disks
-- Virtual network adapters
-- Virtual memory map
-- PCI bus
+Besides a CPU, it also needs:
+
+- Memory
+- Storage controllers
+- Hard disks
+- Network interfaces
+- Display adapters
 - USB controllers
-- Graphics adapters
-- BIOS / UEFI firmware
+- PCI devices
+- Firmware (BIOS or UEFI)
 
-The guest operating system interacts with these devices exactly as it would with physical hardware.
-
----
-
-## CPU execution modes
-
-Although QEMU always provides the virtual hardware, there are **two ways** the guest CPU can be executed.
-
-### 1. Full emulation
-
-If the host and guest use **different CPU architectures**, QEMU emulates the guest CPU entirely in software.
-
-Example:
-
-```
-Host : ARM64
-Guest: x86-64 Windows
-```
-
-QEMU translates guest CPU instructions into host CPU instructions before they are executed.
-
-This allows software compiled for one architecture to run on another, but performance is much slower because every instruction must be translated.
+QEMU creates these virtual devices so that the guest operating system believes it is running on real hardware.
 
 ---
 
-### 2. Hardware-accelerated virtualization (with KVM)
+## How QEMU Works
 
-If the host and guest use the **same CPU architecture**, QEMU can use **[[KVM]]** for hardware acceleration.
-
-Example:
+### Without KVM
 
 ```
-Host : ARM64 Linux
-Guest: ARM64 Ubuntu
+Guest OS
+     │
+    QEMU
+     │
+Software Emulation
+     │
+Physical Hardware
+```
+
+In this mode, QEMU emulates the CPU entirely in software.
+
+Advantages:
+- Can emulate different CPU architectures
+- Does not require hardware virtualization
+
+Disadvantages:
+- **Much slower**
+- High CPU overhead
+
+---
+
+### With KVM
+
+```
+Guest OS
+     │
+    QEMU
+     │
+    KVM
+     │
+Hardware Virtualization
+     │
+Physical Hardware
 ```
 
 In this mode:
 
-- **QEMU** continues to provide the virtual hardware.
-- **KVM** executes the guest CPU instructions directly using the host CPU's virtualization extensions.
+- QEMU emulates hardware devices.
+- KVM executes CPU instructions using hardware virtualization.
 
-This provides performance close to native execution.
+This combination provides near-native performance.
+=> KVM serves as an accelerator
 
 ---
 
-## Relationship with KVM
+## Emulation vs Virtualization
 
-QEMU and KVM have different responsibilities.
+| Emulation | Virtualization |
+|-----------|----------------|
+| Simulates an entire computer in software | Uses the host CPU directly |
+| Can run software built for another CPU architecture | Guest and host usually use the same CPU architecture |
+| Slower | Faster |
+| Provided mainly by QEMU | Accelerated by KVM |
 
-|Component|Responsibility|
-|---|---|
-|**QEMU**|Creates and manages the virtual machine, provides virtual hardware.|
-|**[[KVM]]**|Executes guest CPU instructions using hardware virtualization.|
+For example:
 
-Together they form the Linux virtualization platform used by most virtual machines.
+- QEMU can run an ARM virtual machine on an x86 host using software emulation.
+- KVM requires the guest and host to use compatible hardware virtualization features.
+
+---
+
+## Common QEMU Features
+
+QEMU supports:
+- Multiple CPU architectures
+- Virtual disks
+- Snapshots
+- Virtual networking
+- USB passthrough
+- PCI passthrough
+- Live migration (with KVM and libvirt)
+
+---
+
+## QEMU in Our Lab
+
+Although we rarely execute QEMU directly, every virtual machine created with `virt-install` is ultimately launched through QEMU.
+
+The typical workflow is:
+
+```
+virt-install
+      │
+      ▼
+   libvirt
+      │
+      ▼
+     QEMU
+      │
+      ▼
+     KVM
+      │
+      ▼
+Physical Hardware
+```
+
+As users, we interact with `virsh` and `virt-install`, while libvirt automatically manages the underlying QEMU process.
+
+---
+
+## Key Takeaways
+
+- QEMU provides virtual hardware for guest operating systems.
+- QEMU can emulate an entire computer by itself.
+- KVM accelerates CPU execution using hardware virtualization.
+- QEMU and KVM are usually used together.
+- Most users interact with QEMU indirectly through libvirt.
 
 ---
 
 ## Notes
 
-- QEMU is a **user-space application**.
-- QEMU can run **without KVM**, but CPU execution is performed entirely in software and is much slower.
-- Most Linux virtual machines use **QEMU + KVM**.
+`virt-install` creates a virtual machine through libvirt, which starts a QEMU process. KVM accelerates CPU execution, while QEMU provides the virtual devices required by the guest operating system.
+
+
+---
+
+## Relationship Between QEMU and KVM
+
+QEMU and KVM work together, but they have different responsibilities.
+
+| Component    | Responsibility             |
+| ------------ | -------------------------- |
+| KVM          | CPU virtualization         |
+| QEMU         | Device emulation           |
+| libvirt      | Virtual machine management |
+| virsh        | Command-line management    |
+| virt-install | Virtual machine creation   |
