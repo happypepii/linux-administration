@@ -1,0 +1,23 @@
+{
+	"nodes":[
+		{"id":"router_group","type":"group","x":-80,"y":-220,"width":520,"height":440,"label":"ROUTER (one firewalld instance)"},
+		{"id":"enp2s0","type":"text","text":"**enp2s0**\nzone: internal\nforward: yes","x":-50,"y":-180,"width":200,"height":100,"color":"5"},
+		{"id":"enp9s0","type":"text","text":"**enp9s0**\nzone: internal\nforward: yes","x":-50,"y":40,"width":200,"height":100,"color":"5"},
+		{"id":"enp1s0","type":"text","text":"**enp1s0**\nzone: external\nmasquerade: yes","x":220,"y":-60,"width":200,"height":100,"color":"1"},
+		{"id":"internet","type":"text","text":"**Internet**","x":690,"y":10,"width":220,"height":90,"color":"6"},
+		{"id":"ntb1","type":"text","text":"**NTB1**\n172.16.0.2\nclient-lan","x":-510,"y":-105,"width":220,"height":90,"color":"4"},
+		{"id":"note_intra","type":"text","text":"intra-zone (internal ↔ internal)\nallowed by default via zone's `forward: yes`\n— no policy needed","x":-600,"y":40,"width":400,"height":90,"color":"3"},
+		{"id":"web","type":"text","text":"**WEB**\n10.0.0.2\nserver-lan","x":-510,"y":195,"width":220,"height":90,"color":"4"},
+		{"id":"note_policy","type":"text","text":"inter-zone (internal → external)\nneeds an explicit **policy** object:\n`internal-to-external`, target=ACCEPT","x":380,"y":-280,"width":370,"height":100,"color":"3"},
+		{"id":"note_libvirt","type":"text","text":"libvirt only NATs 192.168.122.0/24 automatically.\nclient-lan / server-lan are isolated networks —\nROUTER must masquerade them itself before\nthey can ride libvirt's NAT out.\n(see libvirt Networking.md)","x":380,"y":140,"width":300,"height":130,"color":"2"},
+		{"id":"note_chains","type":"text","text":"Which chain a packet takes depends on\nsource/destination being ROUTER itself —\nnot on zone. See Routing.md for\nINPUT / OUTPUT / FORWARD.","x":-100,"y":270,"width":250,"height":100,"color":"2"}
+	],
+	"edges":[
+		{"id":"e1","fromNode":"ntb1","fromSide":"right","toNode":"enp2s0","toSide":"left","label":"ingress"},
+		{"id":"e2","fromNode":"web","fromSide":"right","toNode":"enp9s0","toSide":"left","label":"ingress"},
+		{"id":"e3","bidirectional":true,"fromNode":"enp2s0","fromSide":"bottom","toNode":"enp9s0","toSide":"top","label":"internal ↔ internal"},
+		{"id":"e4","fromNode":"enp2s0","fromSide":"right","toNode":"enp1s0","toSide":"top","label":"egress"},
+		{"id":"e5","fromNode":"enp9s0","fromSide":"right","toNode":"enp1s0","toSide":"bottom","label":"egress"},
+		{"id":"e6","fromNode":"enp1s0","fromSide":"right","toNode":"internet","toSide":"left","label":"masquerade applied"}
+	]
+}
